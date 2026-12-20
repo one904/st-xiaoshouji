@@ -87,10 +87,11 @@ function makeOverlay() {
         return;
     }
 
-    overlay = document.createElement('div');
+    overlay = document.createElement('dialog');
     overlay.id = OVERLAY_ID;
     overlay.className = 'xs-phone-overlay';
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.setAttribute('aria-label', '小手机');
     overlay.innerHTML = `
         <div class="xs-phone-frame">
             <div class="xs-phone-loading" id="xs-phone-loading">
@@ -124,6 +125,32 @@ function makeOverlay() {
         event.stopPropagation();
         closePhone();
     });
+    overlay.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closePhone();
+    });
+    overlay.addEventListener('close', () => {
+        overlay.classList.remove('xs-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = previousBodyOverflow || '';
+    });
+}
+
+function fitOverlayToViewport() {
+    if (!overlay || !overlay.classList.contains('xs-open')) {
+        return;
+    }
+    const viewport = window.visualViewport;
+    const width = viewport ? viewport.width : window.innerWidth;
+    const height = viewport ? viewport.height : window.innerHeight;
+    const left = viewport ? viewport.offsetLeft : 0;
+    const top = viewport ? viewport.offsetTop : 0;
+    overlay.style.setProperty('left', left + 'px', 'important');
+    overlay.style.setProperty('top', top + 'px', 'important');
+    overlay.style.setProperty('width', width + 'px', 'important');
+    overlay.style.setProperty('height', height + 'px', 'important');
+    overlay.style.setProperty('right', 'auto', 'important');
+    overlay.style.setProperty('bottom', 'auto', 'important');
 }
 
 function openPhone() {
@@ -148,10 +175,20 @@ function openPhone() {
         }
     }
 
-    previousBodyOverflow = document.body.style.overflow;
+    if (!overlay.classList.contains('xs-open')) {
+        previousBodyOverflow = document.body.style.overflow;
+    }
     document.body.style.overflow = 'hidden';
+    if (typeof overlay.showModal === 'function') {
+        if (!overlay.open) {
+            overlay.showModal();
+        }
+    } else {
+        overlay.setAttribute('open', '');
+    }
     overlay.classList.add('xs-open');
     overlay.setAttribute('aria-hidden', 'false');
+    fitOverlayToViewport();
     window.setTimeout(() => {
         try {
             iframe.focus();
@@ -168,6 +205,21 @@ function closePhone() {
     overlay.classList.remove('xs-open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = previousBodyOverflow || '';
+    if (overlay.open) {
+        if (typeof overlay.close === 'function') {
+            overlay.close();
+        } else {
+            overlay.removeAttribute('open');
+        }
+    }
+}
+
+function togglePhone() {
+    if (overlay && overlay.classList.contains('xs-open')) {
+        closePhone();
+    } else {
+        openPhone();
+    }
 }
 
 function addMenuEntry() {
@@ -190,7 +242,7 @@ function addMenuEntry() {
     entry.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        openPhone();
+        togglePhone();
     });
     menu.appendChild(entry);
     return true;
@@ -242,12 +294,12 @@ function addTopBarEntry() {
     toggle.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        openPhone();
+        togglePhone();
     });
     toggle.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            openPhone();
+            togglePhone();
         }
     });
     holder.appendChild(drawer);
@@ -372,7 +424,7 @@ function addFloatingEntry() {
         }
         event.preventDefault();
         event.stopPropagation();
-        openPhone();
+        togglePhone();
     });
     placeInitial();
     window.addEventListener('resize', () => {
@@ -422,6 +474,13 @@ export async function init() {
             closePhone();
         }
     });
+
+    window.addEventListener('resize', fitOverlayToViewport);
+    window.addEventListener('orientationchange', fitOverlayToViewport);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitOverlayToViewport);
+        window.visualViewport.addEventListener('scroll', fitOverlayToViewport);
+    }
 
     installEntries();
 }

@@ -272,7 +272,7 @@
                         <div class="data-summary">{{ dataSummary }}</div>
                     </section>
 
-                    <p class="settings-version">小手机 0.1.1 · 窄版</p>
+                    <p class="settings-version">小手机 0.1.2 · 窄版</p>
                 </div>
 
                 <BottomSheet :open="formOpen" :title="editingId ? '编辑 API' : '新增 API'" tall @close="closeForm">

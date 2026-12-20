@@ -42,10 +42,17 @@
     display: block;
 }
 
-.xs-phone-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483000;
+#xs-phone-overlay.xs-phone-overlay {
+    position: fixed !important;
+    z-index: 2147483000 !important;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -57,9 +64,19 @@
     visibility: hidden;
     pointer-events: none;
     transition: opacity 180ms ease, visibility 180ms ease;
+    box-shadow: none !important;
+    overflow: hidden !important;
 }
 
-.xs-phone-overlay.xs-open {
+#xs-phone-overlay:not([open]) {
+    display: none !important;
+}
+
+#xs-phone-overlay::backdrop {
+    background: transparent !important;
+}
+
+#xs-phone-overlay.xs-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -67,8 +84,8 @@
 
 .xs-phone-frame {
     position: relative;
-    width: min(460px, 100vw);
-    height: min(920px, calc(100dvh - 36px));
+    width: min(460px, 100%);
+    height: min(920px, 100%);
     max-height: 100%;
     overflow: hidden;
     border-radius: 34px;
@@ -127,15 +144,16 @@
 }
 
 @media (max-width: 620px) {
-    .xs-phone-overlay {
+    #xs-phone-overlay.xs-phone-overlay {
         padding: 0;
         background: #f2f2f0;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .xs-phone-frame {
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
+        width: 100%;
+        height: 100%;
         max-height: none;
         border-radius: 0;
         box-shadow: none;
@@ -215,11 +233,13 @@
 
 .xs-phone-close {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 9px;
+    left: 50%;
+    right: auto;
     z-index: 4;
-    width: 33px;
-    height: 33px;
+    width: 31px;
+    height: 31px;
+    transform: translateX(-50%);
     border-radius: 50%;
     display: flex;
     align-items: center;
