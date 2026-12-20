@@ -193,6 +193,20 @@
     }
 }
 
+.xs-floater[data-pet="fish"] svg {
+    animation-name: xs-fish-bob;
+}
+
+@keyframes xs-fish-bob {
+    0%,
+    100% {
+        transform: translateY(-1.5px) rotate(-2deg);
+    }
+    50% {
+        transform: translateY(1.5px) rotate(2deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .xs-floater svg {
         animation: none;

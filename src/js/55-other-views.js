@@ -14,10 +14,11 @@
                     <article class="notice-card">
                         <div class="notice-head">
                             <span class="notice-dot"></span>
-                            <strong>小手机 0.1.0 装好了</strong>
+                            <strong>小手机 0.1.1 装好了</strong>
                             <small>窄版</small>
                         </div>
                         <p>这一版先装了：登录与多账号、角色档案、好友、真实 AI 聊天、思维链与旁白、长按编辑删除重说、API 设置。</p>
+                        <p>悬浮图标现在有猫猫和小鱼鱼，输入框上方魔杖菜单里可以切换。</p>
                         <p>好友回你之前会停 3 到 10 秒，是故意做的线上聊天延迟。聊天记录和 API Key 都只留在本机。</p>
                         <button class="mini-btn" type="button" @click="goSettings">去配 API</button>
                     </article>

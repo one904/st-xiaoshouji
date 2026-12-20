@@ -23,6 +23,19 @@ const CAT_SVG = `
   <circle cx="21.6" cy="20.2" r="1.25" fill="#f4bcc4" opacity=".72"></circle>
 </svg>`;
 
+const FISH_SVG = `
+<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <path d="M23 16.6 29 12.6c.7-.5 1.5.1 1.5.9v6.2c0 .8-.8 1.4-1.5.9l-6-4" fill="#fff" stroke="#3f464e" stroke-width="1" stroke-linejoin="round"></path>
+  <ellipse cx="13.9" cy="16.6" rx="9.2" ry="6.6" fill="#fff" stroke="#3f464e" stroke-width="1"></ellipse>
+  <path d="M12.7 10.4 14.6 7.4c.3-.4.8-.4 1.2 0l2 2.9" fill="#fff" stroke="#3f464e" stroke-width="1" stroke-linejoin="round"></path>
+  <path d="M13.6 22.7 15.4 25.3c.3.4.9.4 1.3 0l1.7-2.5" fill="#fff" stroke="#3f464e" stroke-width="1" stroke-linejoin="round"></path>
+  <circle cx="9.2" cy="15" r="1.35" fill="#3f464e"></circle>
+  <circle cx="8.8" cy="14.6" r=".35" fill="#fff"></circle>
+  <path d="M6.5 18.6c.6.5 1.4.5 2 0" stroke="#4a5058" stroke-width="1" stroke-linecap="round"></path>
+  <circle cx="11.4" cy="19" r="1.15" fill="#f4bcc4" opacity=".7"></circle>
+  <path d="M17 14.8c1 .7 1.6 1.4 1.9 2.1M19.6 13.9c.9.6 1.4 1.3 1.7 2" stroke="#a5abb1" stroke-width=".8" stroke-linecap="round"></path>
+</svg>`;
+
 const PHONE_SVG = `
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -30,6 +43,44 @@ const PHONE_SVG = `
   <path d="M10.5 5.2h3"></path>
   <circle cx="12" cy="18.3" r="0.7" fill="currentColor" stroke="none"></circle>
 </svg>`;
+
+let currentPet = 'cat';
+try {
+    if (localStorage.getItem('xs-pet') === 'fish') {
+        currentPet = 'fish';
+    }
+} catch {
+    currentPet = 'cat';
+}
+
+function applyPet() {
+    const floater = document.getElementById('xs-floater');
+    if (floater) {
+        floater.innerHTML = currentPet === 'fish' ? FISH_SVG : CAT_SVG;
+        floater.dataset.pet = currentPet;
+        floater.title = currentPet === 'fish'
+            ? '打开小手机（可拖动，菜单里可换猫猫）'
+            : '打开小手机（可拖动，菜单里可换鱼鱼）';
+        floater.setAttribute('aria-label', '打开小手机');
+    }
+    const toggle = document.getElementById('xs-pet-toggle');
+    if (toggle) {
+        toggle.innerHTML = `
+            <div class="extensionsMenuExtensionButton xs-menu-icon">${currentPet === 'fish' ? CAT_SVG : FISH_SVG}</div>
+            <span>${currentPet === 'fish' ? '换成小猫猫' : '换成小鱼鱼'}</span>
+        `;
+    }
+}
+
+function setPet(pet) {
+    currentPet = pet === 'fish' ? 'fish' : 'cat';
+    try {
+        localStorage.setItem('xs-pet', currentPet);
+    } catch {
+        // ignore storage failures
+    }
+    applyPet();
+}
 
 function makeOverlay() {
     if (overlay) {
@@ -145,6 +196,31 @@ function addMenuEntry() {
     return true;
 }
 
+function addPetToggleEntry() {
+    if (document.getElementById('xs-pet-toggle')) {
+        return true;
+    }
+    const menu = document.getElementById('extensionsMenu');
+    if (!menu) {
+        return false;
+    }
+    const entry = document.createElement('div');
+    entry.id = 'xs-pet-toggle';
+    entry.className = 'list-group-item flex-container flexGap5';
+    entry.title = '切换小手机悬浮图标';
+    entry.innerHTML = `
+        <div class="extensionsMenuExtensionButton xs-menu-icon">${currentPet === 'fish' ? CAT_SVG : FISH_SVG}</div>
+        <span>${currentPet === 'fish' ? '换成小猫猫' : '换成小鱼鱼'}</span>
+    `;
+    entry.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setPet(currentPet === 'fish' ? 'cat' : 'fish');
+    });
+    menu.appendChild(entry);
+    return true;
+}
+
 function addTopBarEntry() {
     if (document.getElementById('xs-top-drawer')) {
         return true;
@@ -192,8 +268,8 @@ function addFloatingEntry() {
     floater.type = 'button';
     floater.title = '打开小手机（可拖动）';
     floater.setAttribute('aria-label', '打开小手机');
-    floater.innerHTML = CAT_SVG;
     document.body.appendChild(floater);
+    applyPet();
 
     let suppressClick = false;
     let drag = null;
@@ -313,9 +389,10 @@ function addFloatingEntry() {
 
 function installEntries() {
     const menuReady = addMenuEntry();
+    const petReady = addPetToggleEntry();
     const topReady = addTopBarEntry();
     const floaterReady = addFloatingEntry();
-    return menuReady && topReady && floaterReady;
+    return menuReady && petReady && topReady && floaterReady;
 }
 
 export async function init() {
